@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/css/style.css">
+  <title>Lupa kata sandi - pinjam.in</title>
+</head>
+<body>
+  <div id="header"></div>
+  <main class="wadah">
+    <div class="kepala-halaman">
+      <p class="atas">Selamat datang</p>
+      <h1>Lupa kata sandi</h1>
+      <p>Pulihkan akses akunmu melalui email yang terdaftar.</p>
+    </div>
+
+    <div class="dua-kartu">
+      <!-- Kondisi A: permintaan reset -->
+      <section class="kartu kartu-isi" id="kondisi-a">
+        <h2>Tidak apa-apa, kita atur ulang.</h2>
+        <p>Masukkan email akun pinjam.in. Kami akan mengirim petunjuk untuk membuat kata sandi baru.</p>
+        <span class="ikon-besar" data-ikon="kunci" data-ukuran="30"></span>
+        <form class="form" id="form-lupa" novalidate>
+          <div class="kotak-galat" hidden role="alert"></div>
+          <div class="field"><label for="email">Alamat email</label>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="nama@email.com" required>
+            <span class="ikon-kanan" data-ikon="email"></span></div>
+          <div><button class="btn btn-utama" type="submit"><span data-ikon="kirim" data-ukuran="15"></span>Kirim tautan reset</button></div>
+          <div><a class="btn" href="/masuk.html"><span data-ikon="panahKiri" data-ukuran="15"></span>Kembali ke masuk</a></div>
+          <p class="kecil">Gunakan perangkat pribadi dan jangan bagikan tautan pemulihan kepada siapa pun.</p>
+        </form>
+      </section>
+
+      <!-- Kondisi B: setelah permintaan dikirim -->
+      <section id="kondisi-b" hidden>
+        <div class="kartu kartu-hijau kartu-isi">
+          <h2>Periksa kotak masukmu</h2>
+          <span class="ikon-besar" data-ikon="suratCentang" data-ukuran="30"></span>
+          <h2 style="font-size:16px">Permintaan reset telah diterima.</h2>
+          <p style="margin-top:8px">Jika <strong id="email-tujuan"></strong> terdaftar, petunjuk pengaturan ulang akan dikirim ke alamat tersebut.</p>
+          <p class="kecil" style="margin:10px 0 14px">Belum menemukan email? Periksa folder spam, pastikan ejaan email benar, atau kirim ulang permintaan.</p>
+          <div class="tombol-baris">
+            <button class="btn" type="button" id="kirim-ulang">Kirim ulang email</button>
+            <button class="btn" type="button" id="email-lain">Gunakan email lain</button>
+          </div>
+          <div class="kotak-demo" id="kotak-demo" hidden>
+            <strong>Mode demo: email tidak benar-benar terkirim</strong>
+            Buka tautan ini untuk mengatur kata sandi baru:<br><a id="tautan-demo" href="#"></a>
+          </div>
+        </div>
+        <div class="catatan" style="margin-top:16px"><span data-ikon="info" data-ukuran="18"></span>
+          <div><strong>Masih kesulitan?</strong>Pusat bantuan dapat membantu memeriksa kendala akses tanpa meminta kata sandimu.</div></div>
+      </section>
+    </div>
+  </main>
+  <div id="footer"></div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    mulaiHalaman({ redirectJikaLogin: true });
+    const form = document.getElementById('form-lupa');
+    const a = document.getElementById('kondisi-a'), b = document.getElementById('kondisi-b');
+
+    async function kirimPermintaan() {
+      const hasil = await api('/api/auth/lupa', { method: 'POST', body: { email: form.email.value } });
+      document.getElementById('email-tujuan').textContent = form.email.value.trim();
+      const kotak = document.getElementById('kotak-demo');
+      kotak.hidden = !hasil.demo_link;
+      if (hasil.demo_link) { const t = document.getElementById('tautan-demo'); t.href = hasil.demo_link; t.textContent = hasil.demo_link; }
+      a.hidden = true; b.hidden = false;
+    }
+    kirimForm(form, kirimPermintaan);
+    document.getElementById('kirim-ulang').addEventListener('click', async (e) => {
+      e.target.disabled = true;
+      try { await kirimPermintaan(); toast('Permintaan dikirim ulang.'); } catch (err) { toast(err.message); }
+      e.target.disabled = false;
+    });
+    document.getElementById('email-lain').addEventListener('click', () => { b.hidden = true; a.hidden = false; form.email.value = ''; form.email.focus(); });
+  </script>
+</body>
+</html>

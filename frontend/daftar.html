@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daftar akun - pinjam.in</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="header"></div>
+  <main class="wadah">
+    <div class="kepala-halaman">
+      <p class="atas">Selamat datang</p>
+      <h1>Daftar akun</h1>
+      <p>Buat akun untuk mulai menyewa dan mengelola kebutuhanmu dalam satu tempat.</p>
+    </div>
+
+    <div class="dua-kolom daftar-grid">
+      <aside class="panel-gelap">
+        <span class="pil">Mulai dari akunmu</span>
+        <h2>Lebih sedikit membeli. Lebih banyak kemungkinan.</h2>
+        <p class="isi">Simpan wishlist, atur waktu sewa, dan ikuti status barang sampai pengembalian.</p>
+        <div class="fitur">
+          <div><span data-ikon="hati" data-ukuran="18"></span>Simpan barang untuk rencana berikutnya</div>
+          <div><span data-ikon="kalender" data-ukuran="18"></span>Atur tanggal dan cek ketersediaan</div>
+          <div><span data-ikon="perisai" data-ukuran="18"></span>Verifikasi identitas satu kali</div>
+        </div>
+        <p class="kecil">KTP/KTM + selfie diminta saat verifikasi, bukan pada formulir pendaftaran ini.</p>
+      </aside>
+
+      <section>
+        <div class="kartu kartu-form">
+          <h2>Data akun</h2>
+          <form class="form" id="form-daftar" novalidate style="margin-top:16px">
+            <div class="kotak-galat" hidden role="alert"></div>
+            <div class="baris-2">
+              <div><div class="field"><label for="nama_lengkap">Nama lengkap</label>
+                <input id="nama_lengkap" name="nama_lengkap" autocomplete="name" placeholder="Nama sesuai identitas" required></div></div>
+              <div><div class="field"><label for="no_hp">Nomor WhatsApp</label>
+                <input id="no_hp" name="no_hp" type="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" required></div></div>
+            </div>
+            <div class="field"><label for="email">Alamat email</label>
+              <input id="email" name="email" type="email" autocomplete="email" placeholder="nama@email.com" required>
+              <span class="ikon-kanan" data-ikon="email"></span></div>
+            <div class="baris-2">
+              <div><div class="field"><label for="password">Kata sandi</label>
+                <input id="password" name="password" type="password" autocomplete="new-password" placeholder="Buat kata sandi" required>
+                <button type="button" class="ikon-kanan" data-toggle-sandi></button></div></div>
+              <div><div class="field"><label for="konfirmasi_password">Konfirmasi kata sandi</label>
+                <input id="konfirmasi_password" name="konfirmasi_password" type="password" autocomplete="new-password" placeholder="Ulangi kata sandi" required>
+                <button type="button" class="ikon-kanan" data-toggle-sandi></button></div></div>
+            </div>
+            <div class="catatan"><span data-ikon="gembok" data-ukuran="18"></span>
+              <div><strong>Jaga keamanan akunmu</strong>Gunakan kata sandi unik, minimal 8 karakter dengan huruf dan angka. Hindari nama, tanggal lahir, atau kata sandi yang sama dengan akun lain.</div></div>
+            <div><label class="cek"><input type="checkbox" name="setuju_syarat">
+              <span>Saya menyetujui <a href="/syarat.html" target="_blank" rel="noopener">Syarat penyewaan</a> dan telah membaca pemberitahuan Privasi pinjam.in.</span></label></div>
+            <label class="cek"><input type="checkbox" name="pref_whatsapp">
+              <span>Kirim pengingat sewa melalui WhatsApp (opsional, dapat diubah di akun).</span></label>
+            <div><button class="btn btn-utama" type="submit"><span data-ikon="panah" data-ukuran="15"></span>Buat akun</button></div>
+            <p class="tengah kecil">Sudah punya akun? <a href="/masuk.html"><strong>Masuk</strong></a></p>
+          </form>
+        </div>
+        <p class="setelah-kartu" style="text-align:left">Data digunakan untuk pengelolaan akun dan operasional penyewaan. Kelola preferensi dan permintaan data di Akun &amp; keamanan.</p>
+      </section>
+    </div>
+  </main>
+  <div id="footer"></div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    mulaiHalaman({ redirectJikaLogin: true });
+    const form = document.getElementById('form-daftar');
+    kirimForm(form, async () => {
+      await api('/api/auth/register', { method: 'POST', body: {
+        nama_lengkap: form.nama_lengkap.value, no_hp: form.no_hp.value, email: form.email.value,
+        password: form.password.value, konfirmasi_password: form.konfirmasi_password.value,
+        setuju_syarat: form.setuju_syarat.checked, pref_whatsapp: form.pref_whatsapp.checked,
+      } });
+      location.href = SETELAH_LOGIN;
+    });
+  </script>
+</body>
+</html>
